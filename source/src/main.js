@@ -593,7 +593,13 @@ const key = (e, v) => {
   }
 };
 // behind the menu only the stats and mute keys work
-addEventListener('keydown', (e) => { if (menu && e.code !== 'KeyH' && e.code !== 'KeyM') return; sound(); key(e, 1); });
+// preventDefault stops the keypress, so Firefox's find-as-you-type does not open and take the keyboard
+const GAME = /^(Key[WASDEQHM]|Digit[1-6])$/;
+addEventListener('keydown', (e) => {
+  if (menu && e.code !== 'KeyH' && e.code !== 'KeyM') return;
+  if (GAME.test(e.code) && !e.ctrlKey && !e.altKey && !e.metaKey) e.preventDefault();
+  sound(); key(e, 1);
+});
 addEventListener('keyup', (e) => key(e, 0));
 const release = () => { kf = kb = kl = kr = ku = kd = ks = 0; tId = -1; tN = 0; };
 const capture = () => { sound(); const p = canvas.requestPointerLock({ unadjustedMovement: true }); if (p && p.catch) p.catch(() => canvas.requestPointerLock()).catch(() => 0); };
